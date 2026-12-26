@@ -6,9 +6,60 @@
 <title>FocusPet – Tập trung sâu, học nhàn hơn</title>
 <meta name="claude:search" content="FocusPet là trang hẹn giờ tập trung bằng tiếng Việt. Người dùng chạy phiên học, nuôi linh thú ảo, quản lý việc cần làm, xem thống kê và đổi quà mẫu.">
 <meta name="description" content="FocusPet: hẹn giờ tập trung, nuôi linh thú, học theo tổ đội và đổi quà.">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="assets/icon.svg">
-<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjNmM0ZGY2Ii8+PHBhdGggZD0iTTI0IDQwTDIwIDE0bDIyIDE2ek03NiA0MGw0LTI2LTIyIDE2eiIgZmlsbD0iI2U5ZTNmZiIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTciIHI9IjMyIiBmaWxsPSIjZTllM2ZmIi8+PGNpcmNsZSBjeD0iMzkiIGN5PSI1MyIgcj0iNSIgZmlsbD0iIzIyMWQzZCIvPjxjaXJjbGUgY3g9IjYxIiBjeT0iNTMiIHI9IjUiIGZpbGw9IiMyMjFkM2QiLz48cGF0aCBkPSJNNDIgNjhxOCA3IDE2IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyMWQzZCIgc3Ryb2tlLXdpZHRoPSIzIi8+PC9zdmc+Cg==">
+<style>
+:root{--bg:#f6f4ff;--card:#fff;--ink:#221d3d;--muted:#6d6888;--brand:#6c4df6;--accent:#ff8a3d;--line:#e6e1fa}
+@media (prefers-color-scheme:dark){:root{--bg:#14112a;--card:#201c3d;--ink:#f1efff;--muted:#aaa5c8;--brand:#9b86ff;--line:#35305c}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.top{position:sticky;top:0;z-index:2;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:1.2rem;color:var(--brand);text-decoration:none}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto}
+nav a{padding:6px 12px;border-radius:99px;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a.on{background:var(--brand);color:#fff}
+main{max-width:1000px;margin:auto;padding:20px}
+.page{display:none}.page.on{display:block}
+.hero{display:flex;gap:24px;align-items:center;flex-wrap:wrap;padding:24px 0}
+.hero>div:first-child{flex:1 1 340px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin:0 0 12px}
+h1 em{color:var(--accent);font-style:normal}
+.grid{display:grid;gap:16px}
+.three{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.center{text-align:center}
+.btn,.chips button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 18px;border-radius:99px;margin:4px;text-decoration:none;display:inline-block}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:700}
+.danger{color:#e5484d;border-color:#e5484d}
+.btn:disabled,.chips button:disabled{opacity:.45;cursor:not-allowed}
+.chips button.on{background:var(--accent);border-color:var(--accent);color:#221d3d}
+.ring{--p:0;width:240px;height:240px;margin:8px auto 16px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}
+.ring>div{width:204px;height:204px;border-radius:50%;background:var(--card);display:grid;place-content:center}
+.time{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums}
+.check{display:block;margin:10px;font-size:.92rem}
+.muted{color:var(--muted);font-size:.9rem}
+.note{border-left:4px solid var(--accent);padding:6px 12px;color:var(--muted)}
+.petbox svg{width:150px;height:150px}
+.petbox.big{margin:auto}.petbox.big svg{width:260px;height:260px}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .5s}
+.bar.boss i{background:#e5484d}
+.row{display:flex;gap:6px;align-items:center}
+input:not([type=checkbox]){flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.list li{margin:8px 0;overflow-wrap:anywhere}
+li.done span{text-decoration:line-through;color:var(--muted)}
+.big-num{font-size:2.6rem;font-weight:800;color:var(--brand)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:180px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:.8rem}
+.chart i{display:block;background:var(--brand);border-radius:6px 6px 0 0}
+.icon-big{font-size:3rem}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .3s;z-index:3}
+#toast.show{opacity:1}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(360px,90vw)}
+dialog::backdrop{background:#0008}
+dialog input{width:100%}
+</style>
 </head>
 <body>
 <header class="top">
@@ -111,6 +162,188 @@
   <input id="dlgInput" maxlength="20" aria-labelledby="dlgText">
   <div><button class="btn" value="no">Huỷ</button><button class="btn primary" value="ok">Đồng ý</button></div>
 </form></dialog>
-<script src="assets/app.js"></script>
+<script>
+(() => {
+'use strict';
+const KEY = 'focuspet-v1';
+const $ = s => document.querySelector(s);
+const el = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n; };
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const fresh = () => ({ coins: 0, xp: 0, mood: 70, name: 'Mầm', days: {}, fails: 0, todos: [], owned: [], session: null, hp: 300, kills: 0 });
+let S = fresh();
+try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const REWARDS = [
+  { icon: '🧋', name: 'Voucher trà sữa (mẫu)', cost: 150 },
+  { icon: '📚', name: 'Phiếu mua sách (mẫu)', cost: 300 },
+  { icon: '🎬', name: 'Vé xem phim (mẫu)', cost: 500 },
+];
+const BOTS = [['An (mô phỏng)', 210], ['Bình (mô phỏng)', 140], ['Chi (mô phỏng)', 75]];
+const STAGES = [[0, 'Trứng'], [25, 'Bé con'], [150, 'Thiếu niên'], [500, 'Trưởng thành']];
+
+let minutes = 25, toastTimer, hiddenAt = null;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// Hộp thoại trong trang (chạy được cả khi trang bị nhúng trong khung)
+function ask(text, value) {
+  const d = $('#dlg'), input = $('#dlgInput');
+  $('#dlgText').textContent = text;
+  input.hidden = value === undefined; input.value = value || '';
+  d.returnValue = ''; d.showModal();
+  // Nút "Đồng ý" là mặc định khi nhấn Enter trong ô nhập
+  input.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('ok'); } };
+  return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok' ? (value === undefined ? true : input.value) : null), { once: true }));
+}
+
+/* ---------- Linh thú (SVG tự vẽ) ---------- */
+function petSVG(stage, mood) {
+  if (stage === 0) return `<svg viewBox="0 0 100 100" role="img" aria-label="Trứng"><ellipse cx="50" cy="56" rx="28" ry="35" fill="#ffe3b3"/><path d="M23 55l11-7 9 8 10-8 10 8 14-6" fill="none" stroke="#c98a3d" stroke-width="2.5"/></svg>`;
+  const mouth = mood >= 40 ? 'M42 66q8 8 16 0' : 'M42 70q8-8 16 0';
+  const ears = '<path d="M24 40L20 12l22 18zM76 40l4-28-22 18z" fill="#8b6cf7"/>';
+  const extra = (stage >= 2 ? '<path d="M45 26q5-18 14-14-2 9-14 14z" fill="#4cc38a"/>' : '') +
+                (stage >= 3 ? '<path d="M34 22l5-14 11 9 11-9 5 14z" fill="#ffc53d"/>' : '');
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="Linh thú">${ears}<circle cx="50" cy="57" r="33" fill="#9b86ff"/><ellipse cx="50" cy="72" rx="20" ry="15" fill="#e9e3ff"/><circle cx="39" cy="52" r="5" fill="#221d3d"/><circle cx="61" cy="52" r="5" fill="#221d3d"/><circle cx="41" cy="50" r="1.6" fill="#fff"/><circle cx="63" cy="50" r="1.6" fill="#fff"/><path d="${mouth}" fill="none" stroke="#221d3d" stroke-width="3" stroke-linecap="round"/>${extra}</svg>`;
+}
+const stageIndex = () => STAGES.reduce((a, s, i) => S.xp >= s[0] ? i : a, 0);
+
+/* ---------- Đồng bộ với tiện ích ---------- */
+const sync = () => window.postMessage({ source: 'focuspet-web', endAt: S.session ? S.session.endAt : 0 }, location.origin);
+addEventListener('message', e => {
+  if (e.source !== window || !e.data || e.data.source !== 'focuspet-ext') return;
+  $('#ext').textContent = '✅ Tiện ích chặn web đã kết nối.';
+  if (S.session) sync();
+});
+
+/* ---------- Phiên tập trung ---------- */
+function start() {
+  S.session = { minutes, endAt: Date.now() + minutes * 60000, strict: $('#strict').checked };
+  save(); sync(); render();
+}
+function fail(reason) {
+  S.session = null; S.fails++; S.mood = Math.max(0, S.mood - 20);
+  save(); sync(); render(); toast(reason + ` ${S.name} buồn mất rồi.`);
+}
+function finish() {
+  const m = S.session.minutes, d = dayKey(new Date(S.session.endAt));
+  S.session = null;
+  S.coins += m; S.xp += m; S.mood = Math.min(100, S.mood + 10);
+  S.days[d] = (S.days[d] || 0) + m;
+  S.hp -= m;
+  let bonus = '';
+  if (S.hp <= 0) { S.coins += 50; S.kills++; S.hp = 300 + S.kills * 100; bonus = ' Tổ đội hạ được quái: +50 xu!'; }
+  save(); sync(); render(); toast(`Hoàn thành ${m} phút! +${m} xu.${bonus}`);
+}
+function tick() {
+  const s = S.session;
+  let left = minutes * 60000, pct = 0;
+  if (s) {
+    left = s.endAt - Date.now();
+    if (left <= 0) {
+      // Rời tab đến hết phiên ở chế độ nghiêm ngặt vẫn tính là thất bại
+      if (s.strict && hiddenAt && s.endAt - hiddenAt > 15000) return fail('Bạn rời tab quá 15 giây.');
+      return finish();
+    }
+    pct = 100 - left / (s.minutes * 600);
+  }
+  const sec = Math.ceil(left / 1000);
+  $('#time').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  $('#ring').style.setProperty('--p', pct);
+  document.title = s ? `${$('#time').textContent} – FocusPet` : 'FocusPet – Tập trung sâu, học nhàn hơn';
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  const s = S.session;
+  // Chỉ tính thời gian rời tab nằm trong phiên
+  if (s && s.strict && hiddenAt && Math.min(Date.now(), s.endAt) - hiddenAt > 15000) fail('Bạn rời tab quá 15 giây.');
+  hiddenAt = null;
+});
+
+/* ---------- Giao diện ---------- */
+function streak() {
+  const d = new Date(); let n = 0;
+  if (!S.days[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (S.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function render() {
+  const i = stageIndex(), next = STAGES[i+1];
+  document.querySelectorAll('[data-pet]').forEach(n => n.innerHTML = petSVG(i, S.mood));
+  $('#coins').textContent = S.coins;
+  $('#petName').textContent = S.name;
+  $('#petInfo').textContent = `${STAGES[i][1]} · ${S.xp} XP` + (next ? ` · còn ${next[0]-S.xp} XP để tiến hoá` : ' · cấp cao nhất');
+  $('#xpbar').style.width = next ? `${(S.xp-STAGES[i][0])/(next[0]-STAGES[i][0])*100}%` : '100%';
+  $('#mood').textContent = `${S.mood}/100`;
+  $('#feed').disabled = S.coins < 10 || S.mood >= 100;
+
+  const running = !!S.session;
+  $('#start').hidden = running; $('#giveup').hidden = !running; $('#strict').disabled = running;
+  document.querySelectorAll('#durations button').forEach(b => { b.disabled = running; b.classList.toggle('on', +b.dataset.min === (running ? S.session.minutes : minutes)); });
+  $('#status').textContent = running ? 'Đang tập trung…' : 'Sẵn sàng';
+
+  $('#todos').replaceChildren(...S.todos.map((t, k) => {
+    const li = el('li', null, t.done ? 'done' : ''), box = el('input'), del = el('button', '✕', 'btn');
+    box.type = 'checkbox'; box.checked = t.done; box.onchange = () => { t.done = box.checked; save(); render(); };
+    del.setAttribute('aria-label', 'Xoá'); del.onclick = () => { S.todos.splice(k, 1); save(); render(); };
+    li.append(box, ' ', el('span', t.text), ' ', del); return li;
+  }));
+
+  const max = 300 + S.kills * 100;
+  $('#hpText').textContent = `${S.hp}/${max}`;
+  $('#hp').style.width = `${S.hp/max*100}%`;
+  const week = [...Array(7)].map((_, k) => { const d = new Date(); d.setDate(d.getDate() - 6 + k); return { d, m: S.days[dayKey(d)] || 0 }; });
+  const mine = week.reduce((a, x) => a + x.m, 0);
+  $('#board').replaceChildren(...[...BOTS, [`Bạn & ${S.name}`, mine]].sort((a,b) => b[1]-a[1]).map(([n,m]) => el('li', `${n}: ${m} phút`)));
+
+  $('#rewards').replaceChildren(...REWARDS.map(r => {
+    const c = el('article', null, 'card center'), b = el('button', `Đổi ${r.cost} 🪙`, 'btn primary');
+    b.disabled = S.coins < r.cost;
+    b.onclick = async () => {
+      if (!await ask(`Đổi ${r.cost} xu lấy ${r.name}?`) || S.coins < r.cost) return;
+      S.coins -= r.cost;
+      S.owned.push({ name: r.name, code: 'DEMO-' + Math.random().toString(36).slice(2,8).toUpperCase() });
+      save(); render(); toast('Đã đổi quà mẫu.');
+    };
+    c.append(el('div', r.icon, 'icon-big'), el('h3', r.name), b); return c;
+  }));
+  $('#owned').replaceChildren(...(S.owned.length ? S.owned.map(o => el('li', `${o.name}: ${o.code}`)) : [el('li', 'Chưa có quà nào.')]));
+
+  $('#sTotal').textContent = Object.values(S.days).reduce((a,b) => a+b, 0);
+  $('#sStreak').textContent = streak();
+  $('#sFail').textContent = S.fails;
+  const top = Math.max(1, ...week.map(x => x.m));
+  $('#chart').replaceChildren(...week.map(x => {
+    const col = el('div'), bar = el('i'); bar.style.height = `${x.m/top*130}px`;
+    col.append(el('span', x.m), bar, el('span', `${x.d.getDate()}/${x.d.getMonth()+1}`)); return col;
+  }));
+  tick();
+}
+
+/* ---------- Sự kiện ---------- */
+function route() {
+  const id = ['home','focus','team','shop','stats'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === id));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + id));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+$('#durations').onclick = e => { const m = +e.target.dataset.min; if (m && !S.session) { minutes = m; render(); } };
+$('#start').onclick = start;
+$('#giveup').onclick = async () => { if (await ask('Bỏ cuộc? Linh thú sẽ mất 20 điểm tâm trạng.') && S.session) fail('Bạn đã bỏ cuộc.'); };
+$('#feed').onclick = () => { if (S.coins >= 10) { S.coins -= 10; S.mood = Math.min(100, S.mood+15); save(); render(); } };
+$('#rename').onclick = async () => { const n = (await ask('Tên linh thú:', S.name) || '').trim().slice(0,20); if (n) { S.name = n; save(); render(); } };
+$('#todoForm').onsubmit = e => { e.preventDefault(); const v = $('#todoInput').value.trim(); if (v) { S.todos.push({ text: v, done: false }); e.target.reset(); save(); render(); } };
+$('#reset').onclick = async () => { if (await ask('Xoá toàn bộ dữ liệu?')) { S = fresh(); save(); sync(); render(); } };
+
+// Nhiều tab cùng mở: dùng chung một trạng thái để không cộng xu hai lần
+addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = { ...fresh(), ...JSON.parse(e.newValue) }; render(); } });
+route(); render();
+setInterval(() => { if (S.session) tick(); }, 500);
+})();
+</script>
 </body>
 </html>
