@@ -59,6 +59,12 @@ li.done span{text-decoration:line-through;color:var(--muted)}
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);max-width:min(360px,90vw)}
 dialog::backdrop{background:#0008}
 dialog input{width:100%}
+#lock{position:fixed;inset:0;z-index:10;background:#14112a;color:#f1efff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;overflow:auto}
+#lock .btn{background:#201c3d;color:#f1efff}#lock .primary{background:#6c4df6}#lock .danger{color:#ff8b8f}
+.lock-time{font-size:clamp(4rem,18vw,9rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+#lockWarn{color:#ffb27d;font-weight:700;min-height:1.6em;margin:0}
+body.locked{overflow:hidden}
+#toast{z-index:11}
 </style>
 </head>
 <body>
@@ -101,7 +107,7 @@ dialog input{width:100%}
         <button data-min="50">50</button>
         <button data-min="90">90</button>
       </div>
-      <label class="check"><input type="checkbox" id="strict"> Chế độ nghiêm ngặt: rời tab quá 15 giây là thất bại</label>
+      <label class="check"><input type="checkbox" id="strict" checked> 🔒 Khoá màn hình: rời đi quá 10 giây là thất bại</label>
       <div>
         <button class="btn primary" id="start">Bắt đầu</button>
         <button class="btn danger" id="giveup" hidden>Bỏ cuộc</button>
@@ -156,6 +162,14 @@ dialog input{width:100%}
   <button class="btn danger" id="reset">Xoá toàn bộ dữ liệu</button>
 </section>
 </main>
+<div id="lock" hidden>
+  <p>🔒 Đang khoá để tập trung</p>
+  <div class="petbox" data-pet></div>
+  <div id="lockTime" class="lock-time"></div>
+  <p id="lockWarn" role="alert"></p>
+  <button class="btn primary" id="relock">Toàn màn hình</button>
+  <button class="btn danger" id="lockQuit">Bỏ cuộc</button>
+</div>
 <div id="toast" role="status"></div>
 <dialog id="dlg"><form method="dialog">
   <p id="dlgText"></p>
@@ -183,7 +197,8 @@ const REWARDS = [
 const BOTS = [['An (mô phỏng)', 210], ['Bình (mô phỏng)', 140], ['Chi (mô phỏng)', 75]];
 const STAGES = [[0, 'Trứng'], [25, 'Bé con'], [150, 'Thiếu niên'], [500, 'Trưởng thành']];
 
-let minutes = 25, toastTimer, hiddenAt = null;
+let minutes = 25, toastTimer, usedFullscreen = false, wakeLock = null;
+const LIMIT = 10000; // thời gian được phép rời đi khi đang khoá
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
@@ -219,10 +234,49 @@ addEventListener('message', e => {
   if (S.session) sync();
 });
 
+/* ---------- Khoá màn hình ---------- */
+const locked = () => !!(S.session && S.session.strict);
+const away = () => document.hidden || (usedFullscreen && !document.fullscreenElement);
+function enterFullscreen() {
+  // iPhone và một số trình duyệt không cho phép: lớp khoá vẫn hiện bình thường
+  try { document.documentElement.requestFullscreen?.()?.catch(() => {}); } catch {}
+}
+async function keepAwake() {
+  if (!locked() || document.hidden || (wakeLock && !wakeLock.released)) return;
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+// Trả về true nếu phiên vừa bị huỷ do rời đi quá lâu
+function leftTooLong() {
+  const s = S.session;
+  if (!s || !s.strict || !s.leftAt || Math.min(Date.now(), s.endAt) - s.leftAt <= LIMIT) return false;
+  fail('Bạn đã rời màn hình khoá quá 10 giây.'); return true;
+}
+function watch() {
+  if (!locked() || leftTooLong()) return;
+  if (away()) { if (!S.session.leftAt) { S.session.leftAt = Date.now(); save(); } }
+  else { if (S.session.leftAt) { delete S.session.leftAt; save(); } keepAwake(); }
+  tick();
+}
+document.addEventListener('visibilitychange', watch);
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) usedFullscreen = true; watch(); });
+addEventListener('pagehide', () => { if (locked() && !S.session.leftAt) { S.session.leftAt = Date.now(); save(); } });
+addEventListener('beforeunload', e => { if (locked()) { e.preventDefault(); e.returnValue = ''; } });
+function drawLock() {
+  const on = locked();
+  $('#lock').hidden = !on;
+  document.body.classList.toggle('locked', on);
+  document.querySelector('header').inert = document.querySelector('main').inert = on;
+  if (on) { keepAwake(); return; }
+  usedFullscreen = false;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
+
 /* ---------- Phiên tập trung ---------- */
 function start() {
   S.session = { minutes, endAt: Date.now() + minutes * 60000, strict: $('#strict').checked };
   save(); sync(); render();
+  if (S.session.strict) enterFullscreen();
 }
 function fail(reason) {
   S.session = null; S.fails++; S.mood = Math.max(0, S.mood - 20);
@@ -242,26 +296,18 @@ function tick() {
   const s = S.session;
   let left = minutes * 60000, pct = 0;
   if (s) {
+    if (leftTooLong()) return;
     left = s.endAt - Date.now();
-    if (left <= 0) {
-      // Rời tab đến hết phiên ở chế độ nghiêm ngặt vẫn tính là thất bại
-      if (s.strict && hiddenAt && s.endAt - hiddenAt > 15000) return fail('Bạn rời tab quá 15 giây.');
-      return finish();
-    }
+    if (left <= 0) return finish();
     pct = 100 - left / (s.minutes * 600);
   }
   const sec = Math.ceil(left / 1000);
   $('#time').textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
   $('#ring').style.setProperty('--p', pct);
+  $('#lockTime').textContent = $('#time').textContent;
+  $('#lockWarn').textContent = s && s.leftAt ? `Quay lại toàn màn hình trong ${Math.max(0, Math.ceil((s.leftAt + LIMIT - Date.now()) / 1000))} giây!` : '';
   document.title = s ? `${$('#time').textContent} – FocusPet` : 'FocusPet – Tập trung sâu, học nhàn hơn';
 }
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return; }
-  const s = S.session;
-  // Chỉ tính thời gian rời tab nằm trong phiên
-  if (s && s.strict && hiddenAt && Math.min(Date.now(), s.endAt) - hiddenAt > 15000) fail('Bạn rời tab quá 15 giây.');
-  hiddenAt = null;
-});
 
 /* ---------- Giao diện ---------- */
 function streak() {
@@ -320,6 +366,7 @@ function render() {
     const col = el('div'), bar = el('i'); bar.style.height = `${x.m/top*130}px`;
     col.append(el('span', x.m), bar, el('span', `${x.d.getDate()}/${x.d.getMonth()+1}`)); return col;
   }));
+  drawLock();
   tick();
 }
 
@@ -334,6 +381,8 @@ addEventListener('hashchange', route);
 $('#durations').onclick = e => { const m = +e.target.dataset.min; if (m && !S.session) { minutes = m; render(); } };
 $('#start').onclick = start;
 $('#giveup').onclick = async () => { if (await ask('Bỏ cuộc? Linh thú sẽ mất 20 điểm tâm trạng.') && S.session) fail('Bạn đã bỏ cuộc.'); };
+$('#lockQuit').onclick = () => $('#giveup').onclick();
+$('#relock').onclick = () => { enterFullscreen(); setTimeout(watch, 300); };
 $('#feed').onclick = () => { if (S.coins >= 10) { S.coins -= 10; S.mood = Math.min(100, S.mood+15); save(); render(); } };
 $('#rename').onclick = async () => { const n = (await ask('Tên linh thú:', S.name) || '').trim().slice(0,20); if (n) { S.name = n; save(); render(); } };
 $('#todoForm').onsubmit = e => { e.preventDefault(); const v = $('#todoInput').value.trim(); if (v) { S.todos.push({ text: v, done: false }); e.target.reset(); save(); render(); } };
@@ -341,7 +390,7 @@ $('#reset').onclick = async () => { if (await ask('Xoá toàn bộ dữ liệu?'
 
 // Nhiều tab cùng mở: dùng chung một trạng thái để không cộng xu hai lần
 addEventListener('storage', e => { if (e.key === KEY && e.newValue) { S = { ...fresh(), ...JSON.parse(e.newValue) }; render(); } });
-route(); render();
+route(); render(); watch();
 setInterval(() => { if (S.session) tick(); }, 500);
 })();
 </script>
